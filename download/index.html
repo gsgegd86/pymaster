@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>حمّل PyMaster — اتعلم بايثون من موبايلك من غير نت</title>
+<meta name="description" content="تطبيق PyMaster لتعلم بايثون من الصفر: 272 درس تفاعلي، محرر بايثون حقيقي، تحديات وامتحانات وشهادة. يشتغل أوفلاين 100%.">
+<meta name="theme-color" content="#0b1220">
+<link rel="icon" href="3-icon.png">
+<style>
+  :root{
+    --bg:#0b1220; --card:#131c2e; --card2:#1a2438; --line:#243049;
+    --txt:#e8eefc; --muted:#9aa8c4; --cyan:#22d3ee; --purple:#8b5cf6; --green:#22c55e;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:radial-gradient(1100px 520px at 80% -10%, #16305a 0%, transparent 60%),
+               radial-gradient(900px 500px at 0% 10%, #1d2a52 0%, transparent 55%),
+               var(--bg);
+    color:var(--txt); font-family:"Segoe UI",Tahoma,"Noto Kufi Arabic",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+    line-height:1.75; -webkit-text-size-adjust:100%;
+  }
+  .wrap{max-width:560px;margin:0 auto;padding:22px 18px 96px}
+  /* hero */
+  .hero{text-align:center;padding:8px 0 4px}
+  .logo{width:96px;height:96px;border-radius:24px;box-shadow:0 18px 40px rgba(34,211,238,.18), 0 0 0 1px rgba(255,255,255,.06);background:#0f172a}
+  h1{margin:14px 0 6px;font-size:30px;letter-spacing:-.5px}
+  h1 span{background:linear-gradient(90deg,var(--cyan),var(--purple));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .lead{margin:0 auto;max-width:430px;color:var(--muted);font-size:16px}
+  /* download */
+  .cta{display:block;margin:22px 0 10px;text-align:center;text-decoration:none;
+    background:linear-gradient(135deg,#22d3ee,#3b82f6 55%,#8b5cf6);color:#04121f;font-weight:800;
+    padding:17px 20px;border-radius:16px;font-size:19px;box-shadow:0 14px 30px rgba(34,211,238,.25)}
+  .cta small{display:block;font-weight:700;font-size:12.5px;opacity:.8;margin-top:3px;color:#062033}
+  .badges{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:12px 0 0}
+  .badge{background:var(--card);border:1px solid var(--line);color:#cfe0ff;border-radius:999px;
+    padding:6px 12px;font-size:12.5px;font-weight:700}
+  .badge.ok{color:#b8f5c9;border-color:#1f4d34;background:#0f2a1d}
+  /* sections */
+  section{margin-top:30px}
+  h2{font-size:19px;margin:0 0 4px}
+  .sub{color:var(--muted);font-size:13.5px;margin:0 0 14px}
+  /* shots */
+  .shots{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 12px;
+    -webkit-overflow-scrolling:touch}
+  .shots::-webkit-scrollbar{height:6px}
+  .shots::-webkit-scrollbar-thumb{background:#2b3a57;border-radius:9px}
+  .shot{flex:0 0 74%;scroll-snap-align:center}
+  .shot img{width:100%;height:auto;display:block;border-radius:18px;border:1px solid var(--line);
+    box-shadow:0 14px 34px rgba(0,0,0,.45);background:#0f172a}
+  .shot p{margin:9px 2px 0;font-size:13px;color:var(--muted);text-align:center}
+  .shot b{color:#dbe7ff;display:block;font-size:14px;margin-bottom:1px}
+  /* features */
+  .feats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .feat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 13px;font-size:13.5px}
+  .feat b{display:block;font-size:14px;margin-bottom:2px;color:#eaf2ff}
+  .feat span{color:var(--muted);font-size:12.5px}
+  /* steps */
+  ol.steps{list-style:none;counter-reset:s;margin:0;padding:0}
+  ol.steps li{counter-increment:s;position:relative;padding:0 44px 14px 0;color:#cfdcf5;font-size:14px}
+  ol.steps li:before{content:counter(s);position:absolute;right:0;top:2px;width:28px;height:28px;border-radius:9px;
+    display:grid;place-items:center;font-weight:800;font-size:14px;color:#04121f;
+    background:linear-gradient(135deg,var(--cyan),#3b82f6)}
+  ol.steps li b{color:#fff}
+  .note{background:#12203a;border:1px solid #24406b;border-radius:14px;padding:12px 14px;font-size:13px;color:#bdd2f0}
+  .note b{color:#fff}
+  /* faq */
+  details{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:11px 14px;margin-bottom:8px}
+  details summary{cursor:pointer;font-weight:700;font-size:14px;list-style:none}
+  details summary::-webkit-details-marker{display:none}
+  details summary:before{content:"+";color:var(--cyan);font-weight:800;margin-left:8px}
+  details[open] summary:before{content:"−"}
+  details p{margin:8px 0 0;color:var(--muted);font-size:13.5px}
+  footer{margin-top:34px;text-align:center;color:#7d8cad;font-size:12.5px;line-height:2}
+  footer a{color:#9fc4ff;text-decoration:none;border-bottom:1px dotted #3a4a6b}
+  /* sticky bar */
+  .bar{position:fixed;inset:auto 0 0 0;background:rgba(11,18,32,.92);backdrop-filter:blur(10px);
+    border-top:1px solid var(--line);padding:10px 14px;display:flex;gap:10px;align-items:center;justify-content:center}
+  .bar a{flex:1;max-width:420px;text-align:center;text-decoration:none;color:#04121f;font-weight:800;
+    background:linear-gradient(135deg,#22d3ee,#8b5cf6);padding:12px;border-radius:12px;font-size:15px}
+  @media (min-width:620px){ .bar{display:none} .wrap{padding-bottom:40px} }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="hero">
+    <img class="logo" src="3-icon.png" alt="PyMaster">
+    <h1>Py<span>Master</span></h1>
+    <p class="lead">اتعلم بايثون من الصفر على موبايلك: 272 درس تفاعلي، محرر بايثون شغال جوّه التطبيق، تحديات وامتحانات وشهادة في الآخر.</p>
+  </div>
+
+  <a class="cta" href="https://github.com/gsgegd86/pymaster/releases/latest/download/pymaster.apk">
+    ⬇️ حمّل التطبيق (APK)
+    <small>14 ميجا · أندرويد 5 وأحدث</small>
+  </a>
+
+  <div class="badges">
+    <span class="badge ok">✔ يشتغل أوفلاين 100%</span>
+    <span class="badge">مش محتاج نت خالص</span>
+    <span class="badge">من غير إعلانات</span>
+  </div>
+
+  <section>
+    <h2>شوف جوه التطبيق</h2>
+    <p class="sub">سكرين شوتس حقيقية من شاشات التطبيق</p>
+    <div class="shots">
+      <div class="shot">
+        <img src="4-01-home.webp" alt="الشاشة الرئيسية في PyMaster" loading="lazy" width="780" height="1732">
+        <p><b>الرئيسية</b> تقدمك ونقاطك والشهادات</p>
+      </div>
+      <div class="shot">
+        <img src="5-02-editor.webp" alt="محرر الكود والنتيجة" loading="lazy" width="780" height="1732">
+        <p><b>المحرر</b> اكتب كود بايثون وشوف النتيجة على طول</p>
+      </div>
+      <div class="shot">
+        <img src="6-03-challenge.webp" alt="شاشة التحديات" loading="lazy" width="780" height="1732">
+        <p><b>التحديات</b> كود جاهز عدّله وحقّق المطلوب</p>
+      </div>
+      <div class="shot">
+        <img src="7-04-turtle.webp" alt="الرسم بـ turtle" loading="lazy" width="780" height="780">
+        <p><b>الرسم بـ turtle</b> ارسم أشكال ملوّنة بالكود</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>إيه اللي جوّاه؟</h2>
+    <div class="feats">
+      <div class="feat"><b>272 درس</b><span>16 دورة من الطباعة لحد OOP و SQL والـ APIs</span></div>
+      <div class="feat"><b>محرر بايثون حقيقي</b><span>الكود بيشتغل فعلًا جوّه التطبيق</span></div>
+      <div class="feat"><b>تلميحات ومراجعة</b><span>3 مستويات تلميح + مراجعة أخطائك</span></div>
+      <div class="feat"><b>تحديات وامتحانات</b><span>امتحان نهائي وشهادة لكل دورة</span></div>
+      <div class="feat"><b>بوتات ومحاكاة</b><span>بوتات تيليجرام ورسم turtle</span></div>
+      <div class="feat"><b>أوفلاين بالكامل</b><span>كل الدروس والملفات محفوظة جوّه التطبيق</span></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>طريقة التثبيت</h2>
+    <ol class="steps">
+      <li><b>اضغط زرار التحميل</b> واستنى الملف ينزل (14 ميجا).</li>
+      <li><b>افتح الملف</b> من الإشعار أو من مجلد التنزيلات.</li>
+      <li><b>لو ظهر تحذير</b> إن التثبيت محظور، اضغط «الإعدادات» واسمح للمتصفح إنه يثبّت تطبيقات. دي مرة واحدة بس.</li>
+      <li><b>افتح PyMaster</b> وابدأ من الدرس الأول، وخلّي بالك إن أول تشغيل بياخد ثانية زيادة وهو بجهّز محرك بايثون.</li>
+    </ol>
+    <div class="note">لو عندك نسخة قديمة متثبتة، ثبّت الجديدة فوقها على طول وهتتحدّث من غير ما تخسر تقدمك.</div>
+  </section>
+
+  <section>
+    <h2>أسئلة سريعة</h2>
+    <details><summary>محتاج نت عشان أستخدمه؟</summary><p>لأ. بعد التثبيت كل الدروس والملفات جوّه التطبيق وبيشتغل من غير أي إنترنت. الدروس اللي بتعلّمك الـ APIs بس هي اللي بتحتاج نت عشان تجرب طلب حقيقي.</p></details>
+    <details><summary>حجم التطبيق كام؟</summary><p>حوالي 14 ميجا، وبيشتغل على أندرويد 5 وأحدث.</p></details>
+    <details><summary>فيه نسخة للآيفون؟</summary><p>الملف ده أندرويد بس. لو معاك آيفون، افتح نسخة الويب من تحت وزوّدها على الشاشة الرئيسية.</p></details>
+    <details><summary>التطبيق مجاني؟</summary><p>أيوه، مجاني ومن غير إعلانات.</p></details>
+  </section>
+
+  <footer>
+    <a href="https://gsgegd86.github.io/pymaster/">نسخة الويب من PyMaster</a> ·
+    <a href="https://github.com/gsgegd86/pymaster">الكود على GitHub</a><br>
+    اتعمل بحب لعمرو 🐍
+  </footer>
+</div>
+
+<div class="bar">
+  <a href="https://github.com/gsgegd86/pymaster/releases/latest/download/pymaster.apk">⬇️ حمّل التطبيق — 14 ميجا</a>
+</div>
+</body>
+</html>
