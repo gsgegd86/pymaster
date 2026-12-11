@@ -388,6 +388,62 @@ html { -webkit-text-size-adjust: 100%; }
 body{-webkit-text-size-adjust:100%} *{-webkit-tap-highlight-color:transparent}
 
 </style>
+<script>
+/* ==== PyMaster durability layer (native state bridge) ==== */
+(function () {
+  var NATIVE = window.PyNative || null;
+  var rawSet, rawRemove, rawClear;
+  try {
+    rawSet = Storage.prototype.setItem; rawRemove = Storage.prototype.removeItem; rawClear = Storage.prototype.clear;
+  } catch (e) {}
+  function snap() {
+    var o = {};
+    try { for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); o[k] = localStorage.getItem(k); } } catch (e) {}
+    return o;
+  }
+  window.__pmSnap = snap;
+  var restoredFrom = 'none';
+  if (NATIVE && NATIVE.load) {
+    try {
+      var raw = NATIVE.load();
+      if (raw) {
+        var saved = JSON.parse(raw);
+        var st = saved && saved.k ? saved.k : null;
+        if (st) {
+          var localTs = 0, nativeTs = saved.t || 0;
+          try { localTs = parseInt(localStorage.getItem('pyMaster_ts') || '0', 10) || 0; } catch (e) {}
+          if (nativeTs >= localTs) {
+            for (var k in st) { if (Object.prototype.hasOwnProperty.call(st, k)) { try { rawSet.call(localStorage, k, st[k]); } catch (e) {} } }
+            restoredFrom = 'native';
+          }
+        }
+      }
+    } catch (e) {}
+  }
+  var timer = null, dirty = false, last = 0;
+  function push() {
+    dirty = false;
+    if (!NATIVE || !NATIVE.save) return;
+    try {
+      var now = Date.now();
+      try { rawSet.call(localStorage, 'pyMaster_ts', String(now)); } catch (e) {}
+      NATIVE.save(JSON.stringify({ t: now, k: snap() }));
+      last = now; window.__pmLastSave = now;
+    } catch (e) {}
+  }
+  window.__pmFlush = function () { if (timer) { clearTimeout(timer); timer = null; } if (dirty || !last) push(); };
+  function schedule() { dirty = true; if (timer) return; timer = setTimeout(function () { timer = null; if (dirty) push(); }, 400); }
+  try {
+    Storage.prototype.setItem = function (k, v) { rawSet.call(this, k, v); if (this === window.localStorage) schedule(); };
+    Storage.prototype.removeItem = function (k) { rawRemove.call(this, k); if (this === window.localStorage) schedule(); };
+    Storage.prototype.clear = function () { rawClear.call(this); if (this === window.localStorage) schedule(); };
+  } catch (e) {}
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') window.__pmFlush(); }, false);
+  window.addEventListener('pagehide', function () { window.__pmFlush(); });
+  window.addEventListener('beforeunload', function () { window.__pmFlush(); });
+  window.__pmStore = { native: !!NATIVE, restoredFrom: restoredFrom };
+})();
+</script>
 </head>
 <body class="theme-dark">
 <header>
@@ -450,7 +506,7 @@ body{-webkit-text-size-adjust:100%} *{-webkit-tap-highlight-color:transparent}
 <div class="quiz-modal" id="mapModal"><div class="quiz-card"><div class="quiz-header"><h3>🗺️ خريطة المستويات</h3><button class="quiz-close" id="mapClose">✕ إغلاق</button></div><div id="mapContent"></div></div></div>
 <div class="quiz-modal" id="explainModal"><div class="quiz-card"><div class="quiz-header"><h3>🩺 مفسّر الأخطاء</h3><button class="quiz-close" id="explainClose">✕ إغلاق</button></div><p style="font-size:13px;color:var(--muted);margin-bottom:8px">الصق كودك وشغّله، أو الصق رسالة الخطأ (Traceback) وأنا أشرحها بالعربي.</p><textarea id="explainInput" placeholder="# الصق الكود أو رسالة الخطأ هنا"></textarea><div class="actions" style="margin-top:10px"><button class="action-btn btn-run" id="explainRunBtn">▶ شغّل واشرح</button><button class="action-btn btn-hint" id="explainTxtBtn">🩺 اشرح رسالة الخطأ</button></div><div id="explainOut"></div></div></div>
 <div class="quiz-modal" id="certModal"><div class="quiz-card"><div class="quiz-header"><h3>🎓 شهادة PyMaster</h3><button class="quiz-close" id="certClose">✕ إغلاق</button></div><p id="certStatus" style="font-size:14px;margin-bottom:8px"></p><p style="font-size:12px;color:var(--muted);margin-bottom:8px">شهادة تعلّم ذاتي من PyMaster، مش معتمدة من جهة خارجية. الرقم بيتولّد على جهازك ومش بيتأكد منه على سيرفر لحد ما نضيف الحسابات.</p><input id="certName" placeholder="اكتب اسمك زي ما عايزه يظهر" style="width:100%;padding:10px;margin-bottom:8px"><div id="certList"></div><div id="certBox" style="display:none;margin-top:10px"><canvas id="certCanvas" style="width:100%;border-radius:8px"></canvas><div class="actions" style="margin-top:8px"><button class="action-btn btn-hint" id="certDl">⬇️ نزّل الصورة</button></div><p style="font-size:12px">رقم الشهادة: <b id="certId"></b></p></div></div></div>
-<div class="quiz-modal" id="appModal"><div class="quiz-card"><div class="quiz-header"><h3>📲 حمّل التطبيق</h3><button class="quiz-close" id="appClose">✕ إغلاق</button></div><p id="offStatus" style="margin-bottom:10px"></p><div class="actions"><button class="action-btn btn-run" id="installNow" disabled>📲 ثبّت التطبيق</button><button class="action-btn btn-check" id="apkBtn">⬇️ حمّل نسخة الأندرويد (APK)</button></div><div style="margin-top:12px;font-size:14px;line-height:1.9"><b>أندرويد (كروم):</b> القائمة ⋮ ثم «تثبيت التطبيق» أو «إضافة للشاشة الرئيسية».<br><b>آيفون (سفاري):</b> زر المشاركة ثم «إضافة إلى الشاشة الرئيسية».<br><b>الكمبيوتر (كروم/إيدج):</b> أيقونة التثبيت في شريط العنوان.<br><b>ملف APK:</b> زرار «حمّل نسخة الأندرويد» فوق بيوديك على صفحة التحميل، فيها صور من التطبيق وخطوات التثبيت. الحجم حوالي 14 ميجا وبيشتغل أوفلاين.</div></div></div>
+<div class="quiz-modal" id="appModal"><div class="quiz-card"><div class="quiz-header"><h3 id="appModalTitle">📲 حمّل التطبيق</h3><button class="quiz-close" id="appClose">✕ إغلاق</button></div><p id="offStatus" style="margin-bottom:10px"></p><div class="actions"><button class="action-btn btn-run" id="installNow" disabled>📲 ثبّت التطبيق</button><button class="action-btn btn-check" id="apkBtn">⬇️ حمّل نسخة الأندرويد (APK)</button></div><div id="appHowto" style="margin-top:12px;font-size:14px;line-height:1.9"><b>أندرويد (كروم):</b> القائمة ⋮ ثم «تثبيت التطبيق» أو «إضافة للشاشة الرئيسية».<br><b>آيفون (سفاري):</b> زر المشاركة ثم «إضافة إلى الشاشة الرئيسية».<br><b>الكمبيوتر (كروم/إيدج):</b> أيقونة التثبيت في شريط العنوان.<br><b>ملف APK:</b> زرار «حمّل نسخة الأندرويد» فوق بيوديك على صفحة التحميل، فيها صور من التطبيق وخطوات التثبيت. الحجم حوالي 14 ميجا وبيشتغل أوفلاين.</div><div id="appInApp" style="display:none;margin-top:12px;font-size:15px;line-height:2">✅ التطبيق ده بيشتغل <b>من غير إنترنت</b>، والدروس والملفات كلها جوّاه.<br>📤 الزرار اللي تحت بيوديك على صفحة التطبيق، تقدر تبعتها لصاحبك عشان ينزّل نسخته.</div></div></div>
 <div class="quiz-modal" id="inputModal"><div class="quiz-card"><div class="quiz-header"><h3>⌨️ البرنامج بيطلب إدخال</h3></div><p style="margin-bottom:8px">رسالة input():</p><p id="inPrompt" style="direction:ltr;text-align:left;background:var(--panel-2);padding:8px;border-radius:8px;margin-bottom:10px"></p><input id="inValue" placeholder="اكتب القيمة واضغط Enter" style="width:100%;padding:10px;margin-bottom:10px"><div class="actions"><button class="action-btn btn-run" id="inOk">✔ تمام</button><button class="action-btn btn-hint" id="inCancel">إلغاء</button></div></div></div>
 <div class="quiz-modal" id="mistakesModal"><div class="quiz-card"><div class="quiz-header"><h3>🔁 راجع أخطائي</h3><button class="quiz-close" id="mistakesClose">✕ إغلاق</button></div><div id="mistakesContent"></div></div></div>
 <div class="quiz-modal" id="examModal"><div class="quiz-card" id="examCard"></div></div>
@@ -2702,8 +2758,16 @@ window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); __in
 async function openAppModal() {
   document.getElementById('appModal').classList.add('show');
   const st = document.getElementById('offStatus');
-  if (location.hostname === 'pymaster.local') { st.innerHTML = '✅ إنت جوّه تطبيق الأندرويد: كل الدروس والملفات محفوظة جوّاه وبيشتغل <b>من غير إنترنت</b>.'; }
-  else try {
+  if (location.hostname === 'pymaster.local') {
+    st.style.display = 'none';
+    document.getElementById('appModalTitle').textContent = '📤 شارك تطبيق PyMaster';
+    document.getElementById('installNow').style.display = 'none';
+    document.getElementById('appHowto').style.display = 'none';
+    document.getElementById('appInApp').style.display = 'block';
+    document.getElementById('apkBtn').textContent = '📤 ابعت التطبيق لصاحبك';
+    return;
+  }
+  try {
     const ks = await caches.keys();
     const reg = await navigator.serviceWorker.getRegistration();
     st.innerHTML = (ks.length && reg && reg.active) ? '✅ التطبيق متخزّن على جهازك وبيشتغل <b>من غير إنترنت</b> (إلا دروس الـ APIs اللي محتاجة نت بطبيعتها).' : '⏳ لسه بيتخزّن على الجهاز. افتح الموقع مرة واحدة بالنت وسيبه يخلّص تحميل (حوالي 25 ميجا)، وبعدها هيشتغل أوفلاين.';
@@ -3142,7 +3206,7 @@ const Music = (() => {
   const DB = 'pymaster_music', ST = 'songs';
   let db = null, songs = [], cur = 0, url = null, muted = localStorage.getItem('pyMaster_mute') === '1', started = false;
   const vol = () => parseFloat(localStorage.getItem('pyMaster_vol') || '0.4');
-  const audio = new Audio(); audio.preload = 'auto'; audio.volume = vol();
+  const audio = new Audio(); audio.preload = 'auto'; audio.volume = vol(); try { audio.setAttribute('playsinline', ''); audio.setAttribute('webkit-playsinline', ''); } catch (e) {}
   function open() { return new Promise((res, rej) => { const r = indexedDB.open(DB, 1); r.onupgradeneeded = () => r.result.createObjectStore(ST, { keyPath: 'id', autoIncrement: true }); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); }
   const tx = (m) => db.transaction(ST, m).objectStore(ST);
   const req = (r) => new Promise((res, rej) => { r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
@@ -3152,7 +3216,9 @@ const Music = (() => {
   async function add(files) {
     let o = songs.length ? Math.max(...songs.map(s => s.order)) + 1 : 0;
     for (const f of files) { if (!/^audio\//.test(f.type) && !/\.(mp3|m4a|wav|ogg|aac|flac|opus)$/i.test(f.name)) continue; await req(tx('readwrite').add({ name: f.name.replace(/\.[^.]+$/, ''), blob: f, order: o++ })); }
-    await load(); render(); if (!audio.src || audio.paused) { if (!started) { cur = 0; } play(cur); }
+    await load(); render();
+    if (!songs.length) { try { toast('الملفات دي مش صوت. جرّب mp3 أو m4a أو wav', 'error'); } catch (_) {} return; }
+    if (!audio.src || audio.paused) { if (!started) { cur = 0; } play(cur); }
   }
   async function del(id) {
     const wasCur = songs[cur] && songs[cur].id === id;
@@ -3173,7 +3239,7 @@ const Music = (() => {
     if (!songs.length) return stop();
     cur = ((i % songs.length) + songs.length) % songs.length;
     if (url) URL.revokeObjectURL(url);
-    url = URL.createObjectURL(songs[cur].blob); audio.src = url; audio.muted = muted;
+    url = URL.createObjectURL(songs[cur].blob); audio.src = url; audio.muted = muted; try { audio.load(); } catch (e) {}
     started = true;
     const p = audio.play(); if (p && p.catch) p.catch(() => { waitTap(); });
     updBtn(); render();
@@ -3213,7 +3279,7 @@ const Music = (() => {
   }
   async function init() {
     ui();
-    try { db = await open(); await load(); } catch (e) { return; }
+    try { db = await open(); await load(); } catch (e) { try { toast('مساحة تخزين الأغاني مش متاحة على الجهاز ده', 'error'); } catch (_) {} return; }
     updBtn(); render();
     if (songs.length) { play(0); }
   }
@@ -3466,10 +3532,19 @@ function exportProgress() {
     codes: lessons.map((_, i) => loadCode(i)),
     miniCodes: lessons.map((_, i) => loadMiniCode(i))
   };
-  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const name = `pymaster-progress-${new Date().toISOString().slice(0,10)}.json`;
+  const json = JSON.stringify(data, null, 2);
+  try {
+    if (window.PyNative && window.PyNative.backup) {
+      const where = window.PyNative.backup(json, name);
+      toast(where ? 'اتحفظ في: ' + where : 'مقدرتش أحفظ الملف', where ? 'success' : 'error');
+      return;
+    }
+  } catch (e) {}
+  const blob = new Blob([json], { type: 'application/json' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
-  a.download = `pymaster-progress-${new Date().toISOString().slice(0,10)}.json`;
+  a.download = name;
   a.click();
   toast('اتصدّر ✓', 'success');
 }
